@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="id">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Perjalanan Menuju Tidur Romantis</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;500&display=swap"
+            rel="stylesheet">
+
+        <style>
+            /* === GLOBAL RESET & TYPOGRAPHY === */
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Poppins', sans-serif;
+                overflow: hidden;
+                background-color: #050505;
+                color: #ffffff;
+                height: 100dvh;
+                width: 100vw;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            /* === SCREEN LAYOUT & TRANSITIONS === */
+            .screen {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                padding: 2rem;
+                text-align: center;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 1.5s ease-in-out, visibility 1.5s;
+                z-index: 1;
+            }
+
+            .screen.active {
+                opacity: 1;
+                visibility: visible;
+                z-index: 10;
+            }
+
+            .content {
+                max-width: 600px;
+                z-index: 2;
+            }
+
+            p {
+                font-size: 1.1rem;
+                line-height: 1.6;
+                margin-bottom: 1.5rem;
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            }
+
+            /* === BUTTONS (UPGRADED GLASSMORPHISM) === */
+            .glass-btn {
+                background: rgba(255, 255, 255, 0.08);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                color: white;
+                padding: 14px 34px;
+                border-radius: 30px;
+                font-size: 1rem;
+                font-family: 'Poppins', sans-serif;
+                cursor: pointer;
+                transition: all 0.3s ease-in-out;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2), inset 0 0 10px rgba(255, 255, 255, 0.05);
+                opacity: 0;
+                transform: translateY(20px);
+                position: relative;
+                overflow: hidden;
+            }
+
+            .glass-btn::after {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                transform: rotate(45deg);
+                transition: 0.5s;
+            }
+
+            .glass-btn:hover::after {
+                left: 100%;
+            }
+
+            .glass-btn.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .glass-btn:hover {
+                background: rgba(255, 255, 255, 0.15);
+                box-shadow: 0 6px 24px rgba(255, 255, 255, 0.2), inset 0 0 15px rgba(255, 255, 255, 0.1);
+                transform: translateY(-3px) scale(1.02);
+            }
+
+            /* === SCREEN 1: THE DOOR === */
+            #screen1 {
+                background: #080808;
+                background-image: radial-gradient(circle at 50% 50%, #151515 10%, #080808 60%);
+            }
+
+            .door-container {
+                perspective: 1200px;
+                width: 150px;
+                height: 240px;
+                display: flex;
+                position: relative;
+                margin-bottom: 3.5rem;
+                cursor: pointer;
+            }
+
+            .door {
+                width: 50%;
+                height: 100%;
+                background: #2c1a12;
+                background-image: repeating-linear-gradient(45deg, #2c1a12, #2c1a12 5px, #24140d 5px, #24140d 10px);
+                border: 2px solid #140b07;
+                box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
+                transition: transform 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+                position: relative;
+            }
+
+            .door-left {
+                transform-origin: left;
+                border-right: 1px solid #111;
+            }
+
+            .door-right {
+                transform-origin: right;
+                border-left: 1px solid #111;
+            }
+
+            .door-left::after {
+                content: '';
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                width: 9px;
+                height: 9px;
+                background: #b08d57;
+                border-radius: 50%;
+            }
+
+            .door-right::after {
+                content: '';
+                position: absolute;
+                left: 10px;
+                top: 50%;
+                width: 9px;
+                height: 9px;
+                background: #b08d57;
+                border-radius: 50%;
+            }
+
+            .door-glow {
+                position: absolute;
+                bottom: -5px;
+                left: 10%;
+                width: 80%;
+                height: 10px;
+                background: #ffebb5;
+                filter: blur(15px);
+                opacity: 0.7;
+                animation: pulse-glow 2.5s infinite alternate;
+                z-index: -1;
+            }
+
+            .door-mist {
+                position: absolute;
+                bottom: -20px;
+                left: -50%;
+                width: 200%;
+                height: 60px;
+                background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%);
+                filter: blur(15px);
+                z-index: -1;
+                opacity: 0.5;
+                animation: pulse-mist 3s infinite alternate;
+            }
+
+            .door-container.open .door-left {
+                transform: rotateY(-115deg);
+            }
+
+            .door-container.open .door-right {
+                transform: rotateY(115deg);
+            }
+
+            .door-container.open .door-glow {
+                filter: blur(35px);
+                opacity: 1;
+                height: 220px;
+                bottom: -10px;
+                transition: all 1.8s;
+                background: white;
+                width: 100%;
+                left: 0;
+            }
+
+            .pulse-text {
+                animation: pulse-text 2.5s infinite alternate;
+                opacity: 0.8;
+                background: linear-gradient(to bottom, #fff, #bbb);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            @keyframes pulse-glow {
+                from {
+                    opacity: 0.5;
+                }
+
+                to {
+                    opacity: 0.9;
+                }
+            }
+
+            @keyframes pulse-mist {
+                from {
+                    opacity: 0.3;
+                }
+
+                to {
+                    opacity: 0.7;
+                }
+            }
+
+            @keyframes pulse-text {
+                from {
+                    opacity: 0.5;
+                }
+
+                to {
+                    opacity: 1;
+                }
+            }
+
+            /* === SCREEN 2: GENTLE GREETING === */
+            #screen2 {
+                background: linear-gradient(to bottom, #1a1a2e, #16213e, #0f3460);
+            }
+
+            .fade-text {
+                opacity: 0;
+                transform: translateY(10px);
+                transition: opacity 1s ease, transform 1s ease;
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            }
+
+            .fade-text.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            /* === SCREEN 3: APPRECIATION === */
+            #screen3 {
+                background: linear-gradient(to bottom, #0d0111, #130022);
+                cursor: pointer;
+                position: relative;
+            }
+
+            #screen3 p {
+                font-weight: 500;
+                line-height: 1.8;
+            }
+
+            /* === SCREEN 4: LETTING GO === */
+            #screen4 {
+                background: linear-gradient(to bottom, #010204, #0a0e19, #02010a);
+                overflow: hidden;
+            }
+
+            .shooting-star {
+                position: absolute;
+                width: 120px;
+                height: 2px;
+                background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 1));
+                animation: shoot 4s linear infinite;
+                opacity: 0;
+                transform: rotate(-45deg);
+            }
+
+            @keyframes shoot {
+                0% {
+                    transform: translateX(100vw) translateY(-100px) rotate(-45deg);
+                    opacity: 1;
+                }
+
+                20% {
+                    opacity: 1;
+                }
+
+                100% {
+                    transform: translateX(-100px) translateY(100vh) rotate(-45deg);
+                    opacity: 0;
+                }
+            }
+
+            /* === SCREEN 5: ROMANTIC CLIMAX (REALISTIC MOON UPGRADE) === */
+            #screen5 {
+                background: linear-gradient(to bottom, #000, #001030, #000);
+                background-image: radial-gradient(circle at center, #001e54 0%, #000 100%);
+            }
+
+            .moon {
+                width: 160px;
+                height: 160px;
+                /* Menggunakan gambar foto bulan asli beresolusi tinggi */
+                background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/400px-FullMoon2010.jpg');
+                background-size: cover;
+                background-position: center;
+                border-radius: 50%;
+                margin-bottom: 2.5rem;
+
+                /* Trik agar background hitam dari foto menyatu dengan langit web */
+                mix-blend-mode: screen;
+
+                /* Animasi mengambang dan cahaya yang berdenyut (glowing) */
+                animation: floatMoon 6s ease-in-out infinite alternate, pulseMoonGlow 4s ease-in-out infinite alternate;
+                position: relative;
+                z-index: 1;
+            }
+
+            .cursive-text {
+                font-family: 'Dancing Script', cursive;
+                font-size: 3.2rem;
+                margin-bottom: 1rem;
+                color: #fff;
+                text-shadow: 0 0 15px rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.5);
+                font-weight: 700;
+            }
+
+            .sub-text {
+                color: rgba(255, 255, 255, 0.9);
+                font-weight: 300;
+            }
+
+            .star {
+                position: absolute;
+                background: white;
+                border-radius: 50%;
+                animation: twinkle var(--duration) ease-in-out infinite alternate;
+                opacity: var(--opacity);
+            }
+
+            /* Keyframes Bintang dan Bulan Layar 5 */
+            @keyframes twinkle {
+                0% {
+                    opacity: 0.2;
+                    transform: scale(0.8);
+                }
+
+                100% {
+                    opacity: 1;
+                    transform: scale(1.2);
+                    box-shadow: 0 0 5px white;
+                }
+            }
+
+            @keyframes floatMoon {
+                0% {
+                    transform: translateY(0) scale(1);
+                }
+
+                100% {
+                    transform: translateY(-15px) scale(1.03);
+                }
+            }
+
+            @keyframes pulseMoonGlow {
+                0% {
+                    box-shadow: 0 0 40px 10px rgba(255, 255, 220, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.2);
+                }
+
+                100% {
+                    box-shadow: 0 0 60px 15px rgba(255, 255, 220, 0.7), inset 0 0 40px rgba(255, 255, 255, 0.5);
+                }
+            }
+
+            /* Responsive Adjustments */
+            @media (max-width: 600px) {
+                .cursive-text {
+                    font-size: 2.4rem;
+                }
+
+                p {
+                    font-size: 1rem;
+                }
+
+                .moon {
+                    width: 130px;
+                    height: 130px;
+                }
+
+                .door-container {
+                    width: 130px;
+                    height: 210px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <section id="screen1" class="screen active">
+            <div class="door-container" id="doorBtn">
+                <div class="door door-left"></div>
+                <div class="door door-right"></div>
+                <div class="door-glow"></div>
+                <div class="door-mist"></div>
+            </div>
+            <div class="content">
+                <p class="pulse-text">Ada sesuatu di balik pintu ini...<br>Sentuh untuk membuka.</p>
+            </div>
+        </section>
+
+        <section id="screen2" class="screen">
+            <div class="content">
+                <p id="s2-t1" class="fade-text">Hai... Gimana harimu hari ini?</p>
+                <p id="s2-t2" class="fade-text" style="margin-top: 20px;">Pasti melelahkan ya?</p>
+                <button id="btn2" class="glass-btn" style="margin-top: 35px;">Lanjut jalan...</button>
+            </div>
+        </section>
+
+        <section id="screen3" class="screen">
+            <div class="content">
+                <p>Aku cuma mau bilang...<br><br>Terima kasih sudah bertahan dan berjuang hari ini. Kamu sudah lakuin
+                    yang terbaik, dan aku sangat bangga sama kamu.</p>
+                <button id="btn3" class="glass-btn show" style="margin-top: 25px;">Lanjut...</button>
+            </div>
+        </section>
+
+        <section id="screen4" class="screen">
+            <div class="content">
+                <p>Sekarang... tarik napas yang dalam.<br><br>Tinggalkan semua beban dan pikiranmu di sini. Besok adalah
+                    lembaran baru.</p>
+                <button id="btn4" class="glass-btn show" style="margin-top: 35px;">Buka hadiah terakhir...</button>
+            </div>
+        </section>
+
+        <section id="screen5" class="screen">
+            <div class="moon"></div>
+            <div class="content">
+                <h1 class="cursive-text">Selamat Malam, Dek Suci...</h1>
+                <p class="sub-text">Istirahatlah yang tenang. Jangan lupa bermimpi yang indah.<br>I'm always here for
+                    you. Good night, sleep tight. ❤️</p>
+            </div>
+        </section>
+
+        <audio id="bgMusic" loop>
+            <source src="yung kai - blue (Lyrics).mp3" type="audio/mpeg">
+            <source src="yung kai - blue (Lyrics).mp3" type="audio/mpeg">
+            Browser Anda tidak mendukung pemutaran audio.
+        </audio>
+
+        <script>
+            // === NAVIGATION LOGIC ===
+            const bgMusic = document.getElementById('bgMusic');
+            let musicStarted = false;
+
+            function switchScreen(hideId, showId, callback) {
+                const hideScreen = document.getElementById(hideId);
+                const showScreen = document.getElementById(showId);
+
+                hideScreen.classList.remove('active');
+
+                setTimeout(() => {
+                    showScreen.classList.add('active');
+                    if (callback) callback();
+                }, 1000);
+            }
+
+            function playMusic() {
+                if (!musicStarted) {
+                    bgMusic.volume = 0;
+                    bgMusic.play().then(() => {
+                        let fadeAudio = setInterval(() => {
+                            if (bgMusic.volume < 0.2) {
+                                bgMusic.volume += 0.01;
+                            } else {
+                                clearInterval(fadeAudio);
+                            }
+                        }, 150);
+                    }).catch(error => {
+                        console.log("Pemutaran audio otomatis diblokir oleh browser. Klik layar untuk memutar.");
+                    });
+                    musicStarted = true;
+                }
+            }
+
+            // === SCREEN 1 TO 2 (DOOR INTERACTION) ===
+            document.getElementById('doorBtn').addEventListener('click', function () {
+                this.classList.add('open');
+                playMusic();
+
+                setTimeout(() => {
+                    switchScreen('screen1', 'screen2', initScreen2);
+                }, 2000);
+            });
+
+            // === SCREEN 2 SEQUENCING ===
+            function initScreen2() {
+                setTimeout(() => document.getElementById('s2-t1').classList.add('show'), 800);
+                setTimeout(() => document.getElementById('s2-t2').classList.add('show'), 3500);
+                setTimeout(() => document.getElementById('btn2').classList.add('show'), 5500);
+            }
+
+            document.getElementById('btn2').addEventListener('click', () => {
+                switchScreen('screen2', 'screen3', initScreen3);
+            });
+
+            // === SCREEN 3 TO 4 ===
+            const screen3 = document.getElementById('screen3');
+
+            function initScreen3() {
+                setTimeout(() => {
+                    screen3.addEventListener('click', goToScreen4);
+                }, 500);
+            }
+
+            const goToScreen4 = (e) => {
+                if (e.target.id === 'btn3' || e.target === screen3) {
+                    switchScreen('screen3', 'screen4', initShootingStars);
+                    screen3.removeEventListener('click', goToScreen4);
+                }
+            };
+
+            // === SCREEN 4 TO 5 ===
+            document.getElementById('btn4').addEventListener('click', () => {
+                switchScreen('screen4', 'screen5', initNightSky);
+            });
+
+            // === GENERATE SHOOTING STARS (SCREEN 4) ===
+            function initShootingStars() {
+                const screen4 = document.getElementById('screen4');
+                if (screen4.querySelectorAll('.shooting-star').length > 0) return;
+
+                for (let i = 0; i < 7; i++) {
+                    let star = document.createElement('div');
+                    star.classList.add('shooting-star');
+                    star.style.top = (Math.random() * 60 - 10) + 'vh';
+                    star.style.left = (Math.random() * 60 + 40) + 'vw';
+                    star.style.animationDelay = (Math.random() * 6) + 's';
+                    star.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                    screen4.appendChild(star);
+                }
+            }
+
+            // === GENERATE TWINKLING STARS (SCREEN 5) ===
+            function initNightSky() {
+                const screen5 = document.getElementById('screen5');
+                if (screen5.querySelectorAll('.star').length > 0) return;
+
+                for (let i = 0; i < 100; i++) {
+                    let star = document.createElement('div');
+                    star.classList.add('star');
+                    let size = Math.random() * 3 + 1;
+                    star.style.width = size + 'px';
+                    star.style.height = size + 'px';
+                    star.style.top = Math.random() * 100 + 'vh';
+                    star.style.left = Math.random() * 100 + 'vw';
+                    star.style.setProperty('--duration', (Math.random() * 2 + 1) + 's');
+                    star.style.setProperty('--opacity', Math.random() * 0.8 + 0.2);
+                    star.style.animationDelay = (Math.random() * 2) + 's';
+                    star.style.zIndex = "0";
+                    screen5.appendChild(star);
+                }
+            }
+
+            document.body.addEventListener('click', () => {
+                if (!musicStarted && document.getElementById('screen1').classList.contains('active')) {
+                    playMusic();
+                }
+            }, { once: true });
+        </script>
+    </body>
+
+</html>
